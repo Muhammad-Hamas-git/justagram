@@ -96,8 +96,15 @@ import { updateDirectNavigation } from './direct/navigation';
   function ensureObserver(): void {
     if (observer) return;
 
+    // Run at most once per frame, and only on Direct routes. The old callback
+    // queried every input and read computed styles on each DOM mutation.
+    let frame = 0;
     observer = new MutationObserver(() => {
-      wireDirectSettingsButton();
+      if (frame || !location.pathname.startsWith('/direct')) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        wireDirectSettingsButton();
+      });
     });
 
     observer.observe(document.body, { childList: true, subtree: true });

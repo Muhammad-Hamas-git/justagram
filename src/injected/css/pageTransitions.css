@@ -1,0 +1,84 @@
+/* Page transitions. Values to tune live in :root below.
+   Link taps use View Transitions (::view-transition-*).
+   Other route changes use the .jg-enter-* classes on <html>. */
+
+:root {
+  --jg-out-duration: 160ms;     /* old page leaving */
+  --jg-in-duration: 240ms;      /* new page arriving */
+  --jg-enter-duration: 220ms;   /* fallback enter animation */
+  --jg-slide: 28px;             /* how far pages slide sideways */
+  --jg-scale: 0.985;            /* crossfade zoom for tab switches */
+  --jg-skeleton-delay: 250ms;   /* loads faster than this never show skeletons */
+  --jg-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --jg-ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* ---------- View Transitions (link taps) ---------- */
+
+/* Keep JustAgram's Direct tab bar still while the page moves under it. */
+#justagram-direct-nav {
+  view-transition-name: jg-direct-nav;
+}
+::view-transition-group(jg-direct-nav) {
+  animation: none;
+}
+
+html.jg-vt-forward::view-transition-old(root) {
+  animation: var(--jg-out-duration) var(--jg-ease-in) both jg-out-left;
+}
+html.jg-vt-forward::view-transition-new(root) {
+  animation: var(--jg-in-duration) var(--jg-ease-out) both jg-in-right;
+}
+html.jg-vt-back::view-transition-old(root) {
+  animation: var(--jg-out-duration) var(--jg-ease-in) both jg-out-right;
+}
+html.jg-vt-back::view-transition-new(root) {
+  animation: var(--jg-in-duration) var(--jg-ease-out) both jg-in-left;
+}
+html.jg-vt-fade::view-transition-old(root) {
+  animation: var(--jg-out-duration) var(--jg-ease-in) both jg-fade-out;
+}
+html.jg-vt-fade::view-transition-new(root) {
+  animation: var(--jg-in-duration) var(--jg-ease-out) both jg-fade-in;
+}
+
+@keyframes jg-out-left  { to   { opacity: 0; transform: translateX(calc(var(--jg-slide) * -1)); } }
+@keyframes jg-in-right  { from { opacity: 0; transform: translateX(var(--jg-slide)); } }
+@keyframes jg-out-right { to   { opacity: 0; transform: translateX(var(--jg-slide)); } }
+@keyframes jg-in-left   { from { opacity: 0; transform: translateX(calc(var(--jg-slide) * -1)); } }
+@keyframes jg-fade-out  { to   { opacity: 0; transform: scale(var(--jg-scale)); } }
+@keyframes jg-fade-in   { from { opacity: 0; transform: scale(var(--jg-scale)); } }
+
+/* ---------- Fallback enter animation (DM threads, Android Back) ---------- */
+
+html.jg-enter-forward body > div[id^="mount"] {
+  animation: var(--jg-enter-duration) var(--jg-ease-out) jg-in-right;
+}
+html.jg-enter-back body > div[id^="mount"] {
+  animation: var(--jg-enter-duration) var(--jg-ease-out) jg-in-left;
+}
+html.jg-enter-fade body > div[id^="mount"] {
+  animation: var(--jg-enter-duration) var(--jg-ease-out) jg-fade-in;
+}
+
+/* ---------- Skeletons ---------- */
+
+/* Placeholders start invisible and fade in only if loading takes a while. */
+[data-visualcompletion="loading-state"] {
+  transition: opacity 200ms ease-out var(--jg-skeleton-delay);
+}
+@starting-style {
+  [data-visualcompletion="loading-state"] {
+    opacity: 0;
+  }
+}
+
+/* ---------- Respect system "remove animations" ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  html[class*="jg-enter-"] body > div[id^="mount"] {
+    animation: none !important;
+  }
+}

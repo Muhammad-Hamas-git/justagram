@@ -4,7 +4,7 @@ android {
     namespace = "com.cleaninsta.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.cleaninsta.app"
+        applicationId "com.cleaninsta.app.smooth"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2

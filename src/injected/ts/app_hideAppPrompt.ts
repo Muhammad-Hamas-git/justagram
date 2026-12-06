@@ -52,19 +52,36 @@
   }
 
   scan(document.documentElement);
+
+  // Collect changed elements and scan them once per frame. Scanning inside the
+  // observer callback forced style/layout reads on every mutation, which made
+  // page swaps stutter while Instagram rebuilt the DOM.
+  const scanSet = new Set<Element>();     // attribute targets and added nodes
+  const closestSet = new Set<Element>();  // parents whose children changed
+  let frame = 0;
+  function flush(): void {
+    frame = 0;
+    for (const element of closestSet) {
+      if (!element.isConnected || scanSet.has(element)) continue;
+      const control = element.closest(controls);
+      if (control) hidePrompt(control);
+    }
+    for (const element of scanSet) {
+      if (element.isConnected) scan(element);
+    }
+    scanSet.clear();
+    closestSet.clear();
+  }
+
   new MutationObserver(records => {
     for (const record of records) {
       const element = record.target instanceof Element ? record.target : record.target.parentElement;
-      if (record.type === 'attributes' && element) {
-        scan(element);
-        continue;
-      }
-      const control = element?.closest(controls);
-      if (control) hidePrompt(control);
+      if (element) (record.type === 'attributes' ? scanSet : closestSet).add(element);
       record.addedNodes.forEach(node => {
-        if (node instanceof Element) scan(node);
+        if (node instanceof Element) scanSet.add(node);
       });
     }
+    if (!frame && (scanSet.size || closestSet.size)) frame = requestAnimationFrame(flush);
   }).observe(document.documentElement, {
     childList: true,
     subtree: true,
