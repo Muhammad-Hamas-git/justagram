@@ -1,0 +1,154 @@
+/* Glass theme. Colors follow Instagram's own light/dark variables, so both
+   modes work. Tune the tokens in :root. */
+
+:root {
+  --jg-glass-alpha: 0.62;        /* lower = more see-through */
+  --jg-blur: 22px;               /* lower this if scrolling feels heavy on your phone */
+  --jg-saturate: 180%;
+  --jg-glass: rgba(var(--ig-primary-background, 255, 255, 255), var(--jg-glass-alpha));
+  --jg-glass-strong: rgba(var(--ig-primary-background, 255, 255, 255), 0.82);
+  --jg-hairline: rgba(var(--ig-primary-text, 0, 0, 0), 0.09);
+  --jg-text: rgb(var(--ig-primary-text, 0, 0, 0));
+  --jg-text-2: rgb(var(--ig-secondary-text, 115, 115, 115));
+  --jg-accent: rgb(var(--ig-primary-button, 0, 149, 246));
+  --jg-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --jg-tab-size: 58px;           /* tab bar height */
+  --jg-tab-gap: 10px;            /* space under the floating bar */
+  --jg-tabbar-h: calc(var(--jg-tab-size) + var(--jg-tab-gap) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Base feel ---------- */
+
+html.jg-ui,
+html.jg-ui * {
+  -webkit-tap-highlight-color: transparent;
+}
+html.jg-ui body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.jg-ui ::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Soft press feedback on tappable things. */
+html.jg-ui :is(a, [role="button"], [role="link"], button) {
+  transition: opacity 140ms ease-out;
+}
+html.jg-ui :is(a, [role="button"], [role="link"], button):active {
+  opacity: 0.62;
+}
+
+/* While swiping between tabs, keep stray hover/press styles from flashing. */
+html.jg-dragging body > div[id^="mount"] { pointer-events: none; }
+
+/* ---------- Floating glass tab bar ---------- */
+
+#jg-tabbar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--jg-tab-gap) + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  height: var(--jg-tab-size);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: calc(var(--jg-tab-size) / 2);
+  background: var(--jg-glass);
+  -webkit-backdrop-filter: blur(var(--jg-blur)) saturate(var(--jg-saturate));
+  backdrop-filter: blur(var(--jg-blur)) saturate(var(--jg-saturate));
+  border: 1px solid var(--jg-hairline);
+  box-shadow: var(--jg-shadow);
+  color: var(--jg-text);
+  transform: translate3d(0, calc(100% + 40px), 0);
+  transition: transform 320ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+html.jg-tabs-visible #jg-tabbar {
+  transform: translate3d(0, 0, 0);
+}
+
+#jg-tabbar .jg-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 46px;
+  max-width: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 23px;
+  background: transparent;
+  color: var(--jg-text-2);
+  cursor: pointer;
+  transition: color 200ms ease, transform 160ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#jg-tabbar .jg-tab:active { transform: scale(0.9); opacity: 1; }
+#jg-tabbar .jg-tab.jg-active { color: var(--jg-text); }
+#jg-tabbar .jg-tab svg { width: 25px; height: 25px; }
+#jg-tabbar .jg-tab.jg-active svg { stroke-width: 2.3; }
+#jg-tabbar .jg-tab-settings { max-width: 52px; opacity: 0.8; }
+#jg-tabbar .jg-avatar {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px transparent;
+  transition: box-shadow 200ms ease;
+}
+#jg-tabbar .jg-tab.jg-active .jg-avatar { box-shadow: 0 0 0 2px var(--jg-text); }
+
+/* Sliding highlight behind the active tab. */
+#jg-tabbar .jg-pill {
+  position: absolute;
+  left: 0;
+  top: calc((var(--jg-tab-size) - 46px) / 2 - 1px);
+  height: 46px;
+  width: 0;
+  border-radius: 23px;
+  background: rgba(var(--ig-primary-text, 0, 0, 0), 0.08);
+  transition: transform 360ms cubic-bezier(0.65, 0, 0.35, 1), width 360ms cubic-bezier(0.65, 0, 0.35, 1), opacity 200ms ease;
+  pointer-events: none;
+}
+
+/* ---------- Instagram's own chrome ---------- */
+
+/* Replaced by the glass tab bar. Links stay in the DOM for routing. */
+html.jg-ui .jg-ignav { display: none !important; }
+html.jg-ui #justagram-menu-btn,
+html.jg-ui #justagram-direct-settings-btn { display: none !important; }
+
+/* Fixed headers and composers found at runtime get the glass finish. */
+html.jg-ui .jg-glass {
+  background-color: var(--jg-glass) !important;
+  -webkit-backdrop-filter: blur(var(--jg-blur)) saturate(var(--jg-saturate));
+  backdrop-filter: blur(var(--jg-blur)) saturate(var(--jg-saturate));
+}
+html.jg-ui .jg-glass > * { background-color: transparent !important; }
+html.jg-ui .jg-glass-top { border-bottom: 1px solid var(--jg-hairline) !important; }
+html.jg-ui .jg-glass-bottom { border-top: 1px solid var(--jg-hairline) !important; }
+
+/* Leave room under content for the floating bar. */
+html.jg-tabs-visible :is(main, [role="main"]) {
+  padding-bottom: var(--jg-tabbar-h) !important;
+}
+/* Messenger's fixed pane holds both the thread list and the composer. */
+html.jg-tabs-visible section > div[style*="--messenger-card-background"] > div > div:first-child {
+  height: calc(100% - var(--jg-tabbar-h)) !important;
+  min-height: 0 !important;
+  bottom: var(--jg-tabbar-h) !important;
+}
+
+/* Android starts a native URL drag before a long press can open settings. */
+html.jg-ui a[href="/"] :is(svg, img),
+html.jg-ui a[href="/"] {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #jg-tabbar, #jg-tabbar .jg-pill { transition: none; }
+}

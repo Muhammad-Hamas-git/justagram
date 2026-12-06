@@ -20,27 +20,27 @@ import type { ProfileResponse, ProfileState } from '../../types';
       [hidden] { display: none !important; }
       dialog { position: fixed; inset: 0; width: min(400px, calc(100% - 32px));
         max-height: calc(100dvh - 48px); margin: auto; padding: 24px;
-        overflow: auto; overscroll-behavior: contain; background: #19191f;
-        color: #f5f5f7; border: 1px solid #383840; border-radius: 20px;
+        overflow: auto; overscroll-behavior: contain; background: rgba(28,28,32,.78); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+        color: #f5f5f7; border: 1px solid rgba(255,255,255,.1); border-radius: 26px;
         box-shadow: 0 24px 80px #0008; font: 15px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-      dialog::backdrop { background: #000b; }
+      dialog::backdrop { background: rgba(0,0,0,.4); }
       header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
       h2 { font-size: 23px; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
       p { color: #b8b8c3; margin: 0 0 16px; }
-      button, input { font: inherit; border-radius: 12px; min-height: 48px; width: 100%; padding: 12px 14px; }
-      button { border: 1px solid #383840; background: #292932; color: #fff; cursor: pointer; font-weight: 600; }
+      button, input { font: inherit; border-radius: 14px; min-height: 48px; width: 100%; padding: 12px 14px; }
+      button { border: 0; background: rgba(255,255,255,.08); color: #fff; cursor: pointer; font-weight: 600; }
       button + button { margin-top: 10px; }
-      button.primary { background: #e1306c; border-color: #e1306c; }
-      button.danger { background: #42202c; color: #ffb4ca; border-color: #71374b; }
+      button.primary { background: #0a84ff; }
+      button.danger { background: rgba(255,59,48,.16); color: #ff6961; }
       button.close { width: 44px; min-width: 44px; min-height: 44px; padding: 0; font-size: 25px; background: transparent; border: 0; }
-      button.back { width: auto; padding: 4px 0; background: transparent; border: 0; margin-bottom: 12px; color: #ff96b8; }
+      button.back { width: auto; padding: 4px 0; background: transparent; border: 0; margin-bottom: 12px; color: #0a84ff; }
       button.profile { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
       .profile span { overflow-wrap: anywhere; min-width: 0; }
-      .profile small { color: #ff96b8; font-weight: 400; white-space: nowrap; }
+      .profile small { color: #64d2ff; font-weight: 400; white-space: nowrap; }
       #add { margin-top: 16px; }
       label { display: block; margin: 0 0 8px; }
-      input { background: #0b0b0e; color: #fff; border: 1px solid #555560; margin-bottom: 16px; }
-      :focus-visible { outline: 2px solid #ff96b8; outline-offset: 3px; }
+      input { background: rgba(0,0,0,.35); color: #fff; border: 1px solid rgba(255,255,255,.12); margin-bottom: 16px; }
+      :focus-visible { outline: 2px solid #0a84ff; outline-offset: 3px; }
       :disabled { opacity: .55; cursor: wait; }
       #error { color: #ffb4ca; margin: 16px 0 0; }
       #status { margin: 16px 0 0; }
